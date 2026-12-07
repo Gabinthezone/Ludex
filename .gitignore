@@ -1,0 +1,22 @@
+# Python / Django
+venv/
+__pycache__/
+*.pyc
+*.sqlite3
+.env
+
+# Carpetas de archivos estáticos y media locales
+media/
+staticfiles/
+
+# Node / Vue
+node_modules/
+dist/
+.vscode/
+
+# Archivos de sistema (Windows/Mac)
+.DS_Store
+Thumbs.db
+
+db.sqlite3
+media/
