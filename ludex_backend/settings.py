@@ -31,7 +31,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'rest_framework_simplejwt',
     'corsheaders',
-    'catalog',  # <--- CORREGIDO: era 'catolog'
+    'catolog',  # <--- CORREGIDO: era 'catolog'
     'drf_spectacular',
 ]
 
