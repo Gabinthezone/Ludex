@@ -5,6 +5,8 @@ from pathlib import Path
 import os
 import dj_database_url
 import cloudinary
+import cloudinary.uploader
+import cloudinary.api
 from datetime import timedelta
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -14,7 +16,6 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-5b7=3#-g11+h$!%4yg9-kf%2jbih!vb1&t6kv2*5#e%r-mr(6l')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-# En producción (Render) esto debe ser False. Usamos una variable de entorno.
 DEBUG = os.getenv('DEBUG', 'False') == 'True'
 
 # Permitir todos los hosts (Render te asigna un dominio dinámico)
@@ -31,14 +32,16 @@ INSTALLED_APPS = [
     'rest_framework',
     'rest_framework_simplejwt',
     'corsheaders',
-    'catolog',  # <--- CORREGIDO: era 'catolog'
+    'catolog',              # <--- Tu app se llama así
     'drf_spectacular',
+    'cloudinary_storage',   # <--- Requerido por Cloudinary
+    'cloudinary',           # <--- Requerido por Cloudinary
 ]
 
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
-    'whitenoise.middleware.WhiteNoiseMiddleware', # <--- WhiteNoise para archivos estáticos
+    'whitenoise.middleware.WhiteNoiseMiddleware', # Para archivos estáticos en Render
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -74,11 +77,6 @@ DATABASES = {
     'default': dj_database_url.config(default=os.getenv('DATABASE_URL'))
 }
 
-# Static files (CSS, JavaScript, Images)
-STATIC_URL = 'static/'
-STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
-
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
@@ -105,20 +103,30 @@ REST_FRAMEWORK = {
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
 }
 
-# Configuración para archivos multimedia (imágenes) en producción (Cloudinary)
+# --- CONFIGURACIÓN DE ARCHIVOS ESTÁTICOS (WHITENOISE) ---
+STATIC_URL = 'static/'
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+
+# --- CONFIGURACIÓN DE IMÁGENES (CLOUDINARY) ---
 MEDIA_URL = '/media/'
+
 CLOUDINARY_STORAGE = {
     'CLOUD_NAME': os.getenv('CLOUDINARY_CLOUD_NAME'),
     'API_KEY': os.getenv('CLOUDINARY_API_KEY'),
     'API_SECRET': os.getenv('CLOUDINARY_API_SECRET'),
 }
+
+# Le dice a Django que suba los archivos a Cloudinary
 DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
 
+# --- JWT ---
 SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(days=1),
     'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
 }
 
+# --- SWAGGER ---
 SPECTACULAR_SETTINGS = {
     'TITLE': 'LUDEX API',
     'DESCRIPTION': 'API REST para la gestión del catálogo de videojuegos. Incluye autenticación JWT y validaciones estrictas del lado del servidor.',
