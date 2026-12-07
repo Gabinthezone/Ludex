@@ -1,0 +1,161 @@
+from rest_framework import serializers
+from .models import Videojuego, Genero, Plataforma, Desarrolladora
+
+
+class GeneroSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Genero
+        fields = '__all__'
+
+    def validate_nombre(self, value):
+        if len(value.strip()) < 2:
+            raise serializers.ValidationError("El nombre del género debe tener al menos 2 caracteres.")
+        if len(value) > 50:
+            raise serializers.ValidationError("El nombre del género no puede exceder 50 caracteres.")
+        return value.strip()
+
+
+class PlataformaSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Plataforma
+        fields = '__all__'
+
+    def validate_nombre(self, value):
+        if len(value.strip()) < 2:
+            raise serializers.ValidationError("El nombre de la plataforma debe tener al menos 2 caracteres.")
+        if len(value) > 50:
+            raise serializers.ValidationError("El nombre de la plataforma no puede exceder 50 caracteres.")
+        return value.strip()
+
+
+class DesarrolladoraSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Desarrolladora
+        fields = '__all__'
+
+    def validate_nombre(self, value):
+        if len(value.strip()) < 2:
+            raise serializers.ValidationError("El nombre de la desarrolladora debe tener al menos 2 caracteres.")
+        if len(value) > 100:
+            raise serializers.ValidationError("El nombre de la desarrolladora no puede exceder 100 caracteres.")
+        return value.strip()
+
+    def validate_pais(self, value):
+        if len(value.strip()) < 2:
+            raise serializers.ValidationError("El país debe tener al menos 2 caracteres.")
+        if len(value) > 50:
+            raise serializers.ValidationError("El país no puede exceder 50 caracteres.")
+        if any(char.isdigit() for char in value):
+            raise serializers.ValidationError("El país no puede contener números.")
+        return value.strip()
+
+
+class VideojuegoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Videojuego
+        fields = '__all__'
+        extra_kwargs = {
+            'titulo': {
+                'label': 'Título',
+                'error_messages': {
+                    'blank': 'Por favor, ingrese el título del videojuego.',
+                    'required': 'El título es un campo obligatorio.'
+                }
+            },
+            'genero': {
+                'label': 'Géneros',
+                'error_messages': {
+                    'blank': 'Debe seleccionar al menos un género.',
+                    'required': 'Los géneros son obligatorios.'
+                }
+            },
+            'plataforma': {'error_messages': {'blank': 'Por favor, seleccione una plataforma.'}},
+            'desarrolladora': {'error_messages': {'blank': 'Por favor, seleccione una desarrolladora.'}},
+            'portada': {'required': False, 'allow_null': True},
+            'activo': {'required': False}
+        }
+
+    def validate_titulo(self, value):
+        value = value.strip()
+        if len(value) < 2:
+            raise serializers.ValidationError("El título es demasiado corto. Ingrese al menos 2 letras.")
+        if len(value) > 150:
+            raise serializers.ValidationError("El título es muy largo. Máximo 150 caracteres.")
+        return value
+
+    def validate_anio_lanzamiento(self, value):
+        if value < 1950 or value > 2026:
+            raise serializers.ValidationError("Año inválido. Debe estar entre 1950 y 2026.")
+        return value
+
+    def validate_precio(self, value):
+        if value <= 0:
+            raise serializers.ValidationError("El precio debe ser mayor a 0 MXN.")
+        if value > 3000:
+            raise serializers.ValidationError("El precio no puede exceder 3000 MXN.")
+        return value
+
+    def validate(self, data):
+        anio = data.get('anio_lanzamiento')
+        precio = data.get('precio')
+        if anio is not None and precio is not None:
+            if anio < 2000 and precio > 1200:
+                raise serializers.ValidationError("Un juego anterior al año 2000 no debería costar más de 1200 MXN.")
+        return data
+
+    
+    # ---------- Validaciones campo por campo ----------
+
+    def validate_titulo(self, value):
+        value = value.strip()
+        if len(value) < 2:
+            raise serializers.ValidationError("El título debe tener al menos 2 caracteres.")
+        if len(value) > 150:
+            raise serializers.ValidationError("El título no puede exceder 150 caracteres.")
+        if value.isdigit():
+            raise serializers.ValidationError("El título no puede ser solo números.")
+        return value
+
+    def validate_anio_lanzamiento(self, value):
+        if not isinstance(value, int):
+            raise serializers.ValidationError("El año debe ser un número entero.")
+        if value < 1950 or value > 2026:
+            raise serializers.ValidationError("El año debe estar entre 1950 y 2026.")
+        return value
+
+    def validate_precio(self, value):
+        if value <= 0:
+            raise serializers.ValidationError("El precio debe ser mayor a 0 MXN.")
+        if value > 3000:
+            raise serializers.ValidationError("El precio no puede exceder 3000 MXN.")
+        return value
+
+    def validate(self, data):
+        anio = data.get('anio_lanzamiento')
+        precio = data.get('precio')
+
+        if anio is not None and precio is not None:
+            if anio < 2000 and precio > 1200:
+                raise serializers.ValidationError(
+                    "Un juego anterior al año 2000 no debería costar más de 1200 MXN."
+                )
+            if anio > 2026:
+                raise serializers.ValidationError("No puedes registrar juegos del futuro.")
+
+        return data
+
+    # ---------- Validación cruzada (reglas de negocio) ----------
+
+    def validate(self, data):
+        anio = data.get('anio_lanzamiento')
+        precio = data.get('precio')
+
+        if anio is not None and precio is not None:
+            if anio < 2000 and precio > 60:
+                raise serializers.ValidationError(
+                    "Un juego anterior al año 2000 no debería costar más de 60."
+                )
+            if anio > 2026:
+                raise serializers.ValidationError("No puedes registrar juegos del futuro.")
+
+        return data

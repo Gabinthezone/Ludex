@@ -1,0 +1,142 @@
+:root {
+  /* Paleta de colores LUDEX */
+  --bg-main: #05000D;       /* Fondo general (casi negro) */
+  --bg-panel: #200940;      /* Fondo de paneles/tarjetas */
+  --bg-hover: #2F1073;      /* Fondo al pasar el mouse */
+  --primary: #471BA6;       /* Botones principales */
+  --primary-light: #3D2473; /* Bordes y secundarios */
+  --accent: #F2CC0F;        /* Amarillo mango (alertas, precios, títulos) */
+  --text-main: #ffffff;     /* Texto general */
+  --text-muted: #b3a4cc;    /* Texto secundario */
+  --border-radius: 8px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: var(--bg-main);
+  color: var(--text-main);
+}
+
+/* Botones Base */
+button {
+  padding: 10px 16px;
+  border: none;
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  transition: all 0.3s ease;
+}
+
+/* Variantes de Botones */
+.btn-primary { 
+  background-color: var(--primary); 
+  color: var(--text-main); 
+  border: 1px solid var(--primary-light);
+}
+.btn-primary:hover { 
+  background-color: var(--bg-hover); 
+  box-shadow: 0 0 10px rgba(71, 27, 166, 0.5);
+}
+
+.btn-accent {
+  background-color: var(--accent);
+  color: var(--bg-main); /* Texto oscuro para el botón amarillo */
+  font-weight: bold;
+}
+.btn-accent:hover {
+  background-color: #d4b00d;
+  box-shadow: 0 0 10px rgba(242, 204, 15, 0.4);
+}
+
+.btn-outline { 
+  background-color: transparent; 
+  border: 1px solid var(--primary-light); 
+  color: var(--text-main); /* Texto blanco para que se vea */
+}
+.btn-outline:hover { 
+  background-color: var(--bg-hover); 
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.btn-danger { 
+  background-color: #d32f2f; 
+  color: white; 
+}
+.btn-danger:hover { 
+  background-color: #b71c1c; 
+}
+
+/* Contenedores */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* Formularios */
+.form-group { margin-bottom: 15px; }
+.form-group label { 
+  display: block; 
+  margin-bottom: 5px; 
+  font-weight: 600; 
+  font-size: 14px; 
+  color: var(--accent);
+}
+.form-group input, .form-group select {
+  width: 100%; 
+  padding: 10px; 
+  background-color: var(--bg-main);
+  border: 1px solid var(--primary-light);
+  color: var(--text-main);
+  border-radius: var(--border-radius); 
+  font-family: inherit;
+}
+.form-group input:focus, .form-group select:focus {
+  outline: none; 
+  border-color: var(--accent);
+  box-shadow: 0 0 5px rgba(242, 204, 15, 0.3);
+}
+
+.error { color: #ff5252; font-size: 13px; margin-top: 5px; display: block; }
+
+html, body, #app {
+  min-height: 100vh;
+  background-color: var(--bg-main);
+}
+
+select option {
+  background-color: var(--bg-main);
+  color: var(--text-main);
+}
+
+/* Caja de error dentro de los formularios */
+.error {
+  background-color: rgba(255, 82, 82, 0.1);
+  border: 1px solid rgba(255, 82, 82, 0.5);
+  color: #ff5252;
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-size: 13px;
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  animation: fadeIn 0.3s ease;
+}
+
+.error::before {
+  content: '⚠️';
+  font-size: 14px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
