@@ -133,3 +133,6 @@ SPECTACULAR_SETTINGS = {
     'VERSION': '1.0.0',
     'SERVE_INCLUDE_SCHEMA': False,
 }
+
+# En ludex_backend/settings.py
+IMGBB_API_KEY = os.getenv('IMGBB_API_KEY')
