@@ -174,7 +174,7 @@ class VideojuegoSerializer(serializers.ModelSerializer):
             return None
 
     def create(self, validated_data):
-        # Extraemos el archivo de imagen si viene en la petición (FormData)
+        # Extraemos el archivo de imagen si viene en la petición
         archivo = self.initial_data.get('portada') 
         if archivo and not isinstance(archivo, str):
             url_imagen = self.subir_a_imgbb(archivo)
