@@ -44,8 +44,8 @@ class Videojuego(models.Model):
     plataforma = models.CharField(max_length=100, verbose_name="Plataforma")
     desarrolladora = models.CharField(max_length=150, verbose_name="Desarrolladora")
     
-    # ¡ESTE ES EL CAMBIO CLAVE! Debe ser ImageField para recibir el archivo
-    portada = models.ImageField(upload_to='portadas/', null=True, blank=True, verbose_name="Portada del juego")
+    # ¡ESTE ES EL CAMBIO CLAVE! 
+    portada = models.URLField(max_length=500, null=True, blank=True, verbose_name="Portada del juego (URL)")
     
     activo = models.BooleanField(default=True, verbose_name="¿Visible en catálogo?")
 
