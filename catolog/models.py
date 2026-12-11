@@ -36,7 +36,7 @@ class Videojuego(models.Model):
     plataforma = models.CharField(max_length=100, verbose_name="Plataforma")
     desarrolladora = models.CharField(max_length=150, verbose_name="Desarrolladora")
     
-    portada = models.CharField(max_length=500, null=True, blank=True, verbose_name="Portada del juego")
+    portada = models.ImageField(upload_to='portadas/', null=True, blank=True, verbose_name="Portada del juego")
     activo = models.BooleanField(default=True, verbose_name="¿Visible en catálogo?")
 
     def __str__(self):
