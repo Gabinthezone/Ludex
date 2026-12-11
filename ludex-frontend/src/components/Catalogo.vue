@@ -62,28 +62,21 @@ const juegosFiltrados = computed(() => {
 
 // --- Lógica de Agrupación Alfabética ---
 const juegosAgrupados = computed(() => {
-  // 1. Ordenamos alfabéticamente por título
   const ordenados = [...juegosFiltrados.value].sort((a, b) => 
     a.titulo.localeCompare(b.titulo, 'es', { sensitivity: 'base' })
   )
 
-  // 2. Agrupamos por letra inicial
   const grupos = {}
   ordenados.forEach(juego => {
-    // Tomamos la primera letra y la pasamos a mayúscula
     let letra = juego.titulo.charAt(0).toUpperCase()
-    
-    // Si no es una letra (ej. un número), lo agrupamos en "#"
     if (!/^[A-ZÑ]/.test(letra)) {
       letra = '#'
     }
-
     if (!grupos[letra]) {
       grupos[letra] = []
     }
     grupos[letra].push(juego)
   })
-
   return grupos
 })
 
@@ -110,7 +103,7 @@ onMounted(cargarDatos)
 
 <template>
   <div>
-    <!-- Panel de Filtros (Igual que antes) -->
+    <!-- Panel de Filtros -->
     <div class="filtros-bar">
       <div class="fila-filtros">
         <input v-model="busqueda" placeholder="🔍 Buscar por título o desarrolladora..." class="buscador" />
@@ -142,7 +135,6 @@ onMounted(cargarDatos)
       </div>
     </div>
 
-    <!-- Mensaje si no hay resultados -->
     <div v-if="Object.keys(juegosAgrupados).length === 0" class="vacio">
       No se encontraron videojuegos con esos filtros.
     </div>
@@ -151,14 +143,17 @@ onMounted(cargarDatos)
     <div v-else class="secciones-container">
       <div v-for="(juegosDeLetra, letra) in juegosAgrupados" :key="letra" class="seccion-letra">
         
-        <!-- Título de la sección (A, B, C...) -->
         <h2 class="titulo-letra">{{ letra }}</h2>
         
-        <!-- Grid de tarjetas de esa letra -->
         <div class="grid">
           <div v-for="juego in juegosDeLetra" :key="juego.id" class="tarjeta">
             <div class="portada" :class="{ 'oculto': !juego.activo }" @click="juegoSeleccionado = juego" style="cursor: pointer;">
-              <img v-if="juego.portada" :src="juego.portada" :alt="juego.titulo" />
+              <!-- LA MAGIA ESTÁ AQUÍ: Detecta si es URL absoluta o ruta local -->
+              <img 
+                v-if="juego.portada" 
+                :src="juego.portada.startsWith('http') ? juego.portada : `https://ludex-vj0i.onrender.com${juego.portada}`" 
+                :alt="juego.titulo" 
+              />
               <div v-else class="sin-imagen">Sin Portada</div>
               <div v-if="!juego.activo" class="cinta-oculto">Oculto</div>
             </div>
@@ -191,7 +186,7 @@ onMounted(cargarDatos)
 </template>
 
 <style scoped>
-/* (Mantén los estilos de la barra de filtros igual que antes) */
+/* Filtros */
 .filtros-bar { display: flex; flex-direction: column; gap: 12px; margin-bottom: 30px; background: var(--bg-panel); padding: 20px; border-radius: var(--border-radius); box-shadow: 0 4px 10px rgba(0,0,0,0.3); border: 1px solid var(--primary-light); }
 .fila-filtros { display: flex; gap: 12px; flex-wrap: wrap; }
 .filtros-bar input, .filtros-bar select { padding: 10px; background-color: var(--bg-main); border: 1px solid var(--primary-light); color: var(--text-main); border-radius: 6px; font-family: inherit; }
@@ -203,11 +198,12 @@ onMounted(cargarDatos)
 .precio-rango input { border: none; background: transparent; width: 100%; text-align: center; padding: 10px 5px; }
 .precio-rango input:focus { outline: none; }
 
-/* --- NUEVOS ESTILOS PARA LAS SECCIONES --- */
+/* Secciones Alfabéticas */
 .secciones-container {
   display: flex;
   flex-direction: column;
-  gap: 40px; /* Espacio entre la sección A y la B */
+  gap: 40px;
+  padding: 0 20px; /* <-- Margen para que no se pegue a la orilla */
 }
 
 .seccion-letra {

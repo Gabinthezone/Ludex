@@ -11,9 +11,13 @@ defineEmits(['cerrar'])
       <button class="btn-cerrar" @click="$emit('cerrar')">×</button>
       
       <div class="modal-body">
-        <!-- Imagen de Portada -->
+        <!-- Imagen de Portada con lógica condicional -->
         <div class="modal-img">
-          <img v-if="juego.portada" :src="juego.portada" :alt="juego.titulo" />
+          <img 
+            v-if="juego.portada" 
+            :src="juego.portada.startsWith('http') ? juego.portada : `https://ludex-vj0i.onrender.com${juego.portada}`" 
+            :alt="juego.titulo" 
+          />
           <div v-else class="sin-imagen">Sin Portada</div>
         </div>
         
@@ -42,12 +46,12 @@ defineEmits(['cerrar'])
   left: 0; 
   width: 100vw; 
   height: 100vh;
-  background: rgba(5, 0, 13, 0.85); /* Fondo oscuro con opacidad */
+  background: rgba(5, 0, 13, 0.85);
   display: flex; 
   justify-content: center; 
   align-items: center; 
   z-index: 1000;
-  backdrop-filter: blur(5px); /* Efecto de desenfoque */
+  backdrop-filter: blur(5px);
 }
 
 .modal-content {
@@ -102,7 +106,6 @@ defineEmits(['cerrar'])
   .modal-body { flex-direction: row; } 
 }
 
-/* Imagen */
 .modal-img { 
   width: 100%; 
   max-height: 400px; 
@@ -132,7 +135,6 @@ defineEmits(['cerrar'])
   font-style: italic;
 }
 
-/* Información */
 .modal-info { 
   padding: 35px; 
   width: 100%; 
@@ -163,7 +165,7 @@ defineEmits(['cerrar'])
   color: var(--text-muted); 
   font-weight: normal; 
   display: inline-block;
-  width: 130px; /* Alinea los textos */
+  width: 130px;
 }
 
 .precio {
