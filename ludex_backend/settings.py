@@ -4,9 +4,6 @@ Django settings for ludex_backend project.
 from pathlib import Path
 import os
 import dj_database_url
-import cloudinary
-import cloudinary.uploader
-import cloudinary.api
 from datetime import timedelta
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -34,8 +31,6 @@ INSTALLED_APPS = [
     'corsheaders',
     'catolog',              # <--- Tu app se llama así
     'drf_spectacular',
-    'cloudinary_storage',   # <--- Requerido por Cloudinary
-    'cloudinary',           # <--- Requerido por Cloudinary
 ]
 
 MIDDLEWARE = [
@@ -108,17 +103,11 @@ STATIC_URL = 'static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
-# --- CONFIGURACIÓN DE IMÁGENES (CLOUDINARY) ---
+# --- CONFIGURACIÓN DE ARCHIVOS MULTIMEDIA (LOCAL) ---
+# Usamos el almacenamiento local por defecto. 
+# El Serializer se encargará de subir la imagen a ImgBB.
 MEDIA_URL = '/media/'
-
-CLOUDINARY_STORAGE = {
-    'CLOUD_NAME': os.getenv('CLOUDINARY_CLOUD_NAME'),
-    'API_KEY': os.getenv('CLOUDINARY_API_KEY'),
-    'API_SECRET': os.getenv('CLOUDINARY_API_SECRET'),
-}
-
-# Le dice a Django que suba los archivos a Cloudinary
-DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 # --- JWT ---
 SIMPLE_JWT = {
@@ -134,5 +123,6 @@ SPECTACULAR_SETTINGS = {
     'SERVE_INCLUDE_SCHEMA': False,
 }
 
-# En ludex_backend/settings.py
+# --- IMGBB ---
+# Lee la clave de API desde las variables de entorno de Render
 IMGBB_API_KEY = os.getenv('IMGBB_API_KEY')
