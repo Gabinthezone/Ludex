@@ -64,9 +64,41 @@ function quitarGenero(nombre) {
 
 async function enviarFormulario() {
   errores.value = {}
+  
   if (form.value.genero.length === 0) {
-    alert('Debes seleccionar al menos un género.'); return
+    alert('Debes seleccionar al menos un género.')
+    return
   }
+
+  // 1. Preparamos el objeto JSON (sin FormData)
+  const payload = {
+    titulo: form.value.titulo,
+    anio_lanzamiento: form.value.anio_lanzamiento,
+    precio: form.value.precio,
+    genero: form.value.genero.join(', '), // Unimos los géneros en un string
+    plataforma: form.value.plataforma,
+    desarrolladora: form.value.desarrolladora,
+    portada: form.value.portada, // Enviamos el link de texto
+    activo: form.value.activo
+  }
+
+  try {
+    if (props.juegoEditar) {
+      // PUT envía JSON normal
+      await api.put(`/videojuegos/${props.juegoEditar.id}/`, payload)
+    } else {
+      // POST envía JSON normal
+      await api.post('/videojuegos/', payload)
+    }
+    emit('guardado')
+  } catch (error) {
+    if (error.response && error.response.data) {
+      errores.value = error.response.data
+    } else {
+      errores.value = { general: ['Error de conexión.'] }
+    }
+  }
+
 
   // Enviamos JSON normal, sin FormData
   const payload = {
