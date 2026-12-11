@@ -36,6 +36,7 @@ class Desarrolladora(models.Model):
 
 class Videojuego(models.Model):
     titulo = models.CharField(max_length=150, verbose_name="Título")
+    descripcion = models.TextField(max_length=1000, blank=True, null=True, verbose_name="Descripción")
     anio_lanzamiento = models.IntegerField(verbose_name="Año de lanzamiento")
     precio = models.DecimalField(max_digits=10, decimal_places=2, verbose_name="Precio (MXN)")
     

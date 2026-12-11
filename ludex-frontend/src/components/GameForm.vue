@@ -9,12 +9,13 @@ const emit = defineEmits(['guardado', 'cancelado'])
 
 const form = ref({
   titulo: '', 
+  descripcion: '', // <-- Nuevo campo
   anio_lanzamiento: null, 
   precio: null,
   genero: [], 
   plataforma: '', 
   desarrolladora: '', 
-  portada: '', // Ahora guardamos el link aquí
+  portada: '', 
   activo: true
 })
 
@@ -38,6 +39,7 @@ watch(() => props.juegoEditar, (nuevoJuego) => {
     const generosArray = nuevoJuego.genero ? nuevoJuego.genero.split(',').map(s => s.trim()) : []
     form.value = { 
       titulo: nuevoJuego.titulo, 
+      descripcion: nuevoJuego.descripcion || '', // <-- Cargar descripción
       anio_lanzamiento: nuevoJuego.anio_lanzamiento,
       precio: nuevoJuego.precio, 
       genero: generosArray,
@@ -70,9 +72,9 @@ async function enviarFormulario() {
     return
   }
 
-  // 1. Preparamos el objeto JSON
   const payload = {
     titulo: form.value.titulo,
+    descripcion: form.value.descripcion, // <-- Enviar descripción
     anio_lanzamiento: form.value.anio_lanzamiento,
     precio: form.value.precio,
     genero: form.value.genero.join(', '),
@@ -82,11 +84,8 @@ async function enviarFormulario() {
     activo: form.value.activo
   }
 
-  // 2. Forzamos a Axios a enviar JSON puro
   const config = {
-    headers: {
-      'Content-Type': 'application/json'
-    }
+    headers: { 'Content-Type': 'application/json' }
   }
 
   try {
@@ -117,6 +116,13 @@ onMounted(cargarCatalogos)
         <label>Título</label>
         <input v-model="form.titulo" type="text" placeholder="Ej. The Legend of Zelda" />
         <p v-if="errores.titulo" class="error">{{ errores.titulo[0] }}</p>
+      </div>
+
+      <!-- Nuevo campo de descripción -->
+      <div class="form-group">
+        <label>Descripción</label>
+        <textarea v-model="form.descripcion" rows="3" placeholder="Escribe una breve sinopsis del juego..."></textarea>
+        <p v-if="errores.descripcion" class="error">{{ errores.descripcion[0] }}</p>
       </div>
 
       <div class="row">
@@ -166,7 +172,6 @@ onMounted(cargarCatalogos)
         </div>
       </div>
 
-      <!-- Portada (Link) -->
       <div class="form-group">
         <label>Portada (Pega el link de la imagen)</label>
         <input v-model="form.portada" type="url" placeholder="https://ejemplo.com/imagen.jpg" />
@@ -210,4 +215,22 @@ h2 { margin-top: 0; text-align: center; color: var(--accent); margin-bottom: 25p
 .switch-label input:checked + .slider:before { transform: translateX(20px); background-color: var(--accent); }
 .acciones { display: flex; gap: 15px; margin-top: 30px; }
 .acciones button { flex: 1; padding: 12px; font-size: 16px; }
+
+/* Estilo para el nuevo textarea */
+textarea {
+  width: 100%;
+  background-color: var(--bg-main);
+  border: 1px solid var(--primary-light);
+  color: var(--text-main);
+  padding: 10px;
+  border-radius: 6px;
+  font-family: inherit;
+  resize: vertical;
+  box-sizing: border-box;
+}
+textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 5px rgba(242, 204, 15, 0.3);
+}
 </style>

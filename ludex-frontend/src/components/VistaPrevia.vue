@@ -11,7 +11,7 @@ defineEmits(['cerrar'])
       <button class="btn-cerrar" @click="$emit('cerrar')">×</button>
       
       <div class="modal-body">
-        <!-- Imagen de Portada con lógica condicional -->
+        <!-- Imagen de Portada -->
         <div class="modal-img">
           <img 
             v-if="juego.portada" 
@@ -24,6 +24,11 @@ defineEmits(['cerrar'])
         <!-- Información del Juego -->
         <div class="modal-info">
           <h2>{{ juego.titulo }}</h2>
+          
+          <!-- NUEVA SECCIÓN: Descripción -->
+          <div v-if="juego.descripcion" class="descripcion-container">
+            <p class="descripcion">{{ juego.descripcion }}</p>
+          </div>
           
           <div class="info-group">
             <p><strong>Año:</strong> {{ juego.anio_lanzamiento }}</p>
@@ -152,7 +157,22 @@ defineEmits(['cerrar'])
   margin-top: 0; 
   font-size: 1.8rem; 
   line-height: 1.2;
+  margin-bottom: 15px;
+}
+
+/* --- Estilos para la nueva Descripción --- */
+.descripcion-container {
   margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--primary-light);
+}
+
+.descripcion {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  font-style: italic;
+  margin: 0;
 }
 
 .info-group p { 

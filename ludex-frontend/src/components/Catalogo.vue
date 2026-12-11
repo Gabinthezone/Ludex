@@ -106,7 +106,7 @@ onMounted(cargarDatos)
     <!-- Panel de Filtros -->
     <div class="filtros-bar">
       <div class="fila-filtros">
-        <input v-model="busqueda" placeholder="🔍 Buscar por título o desarrolladora..." class="buscador" />
+        <input v-model="busqueda" placeholder=" Buscar por título o desarrolladora..." class="buscador" />
         <button class="btn-outline" @click="limpiarFiltros">Limpiar</button>
       </div>
 

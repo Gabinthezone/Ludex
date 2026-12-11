@@ -63,6 +63,12 @@ class VideojuegoSerializer(serializers.ModelSerializer):
                     'max_length': 'El título no puede superar los 150 caracteres.'
                 }
             },
+            'descripcion': {
+                'label': 'Descripción',
+                'required': False,
+                'allow_null': True,
+                'allow_blank': True,
+            },
             'anio_lanzamiento': {
                 'label': 'Año de lanzamiento',
                 'error_messages': {
@@ -108,6 +114,11 @@ class VideojuegoSerializer(serializers.ModelSerializer):
 
     # ---------- Validaciones campo por campo ----------
 
+    def validate_descripcion(self, value):
+        if value and len(value) > 1000:
+            raise serializers.ValidationError("La descripción no puede exceder los 1000 caracteres.")
+        return value
+
     def validate_titulo(self, value):
         value = value.strip()
         if len(value) < 2:
@@ -138,7 +149,6 @@ class VideojuegoSerializer(serializers.ModelSerializer):
         return value
 
     def validate_portada(self, value):
-        # Validación opcional para asegurar que si hay URL, sea válida
         if value and not value.startswith('http'):
             raise serializers.ValidationError("La portada debe ser un enlace válido que empiece con http:// o https://")
         return value
