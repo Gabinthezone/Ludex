@@ -1,6 +1,3 @@
-import base64
-import requests
-from django.conf import settings
 from rest_framework import serializers
 from .models import Videojuego, Genero, Plataforma, Desarrolladora
 
@@ -140,6 +137,12 @@ class VideojuegoSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("Debe seleccionar al menos un género.")
         return value
 
+    def validate_portada(self, value):
+        # Validación opcional para asegurar que si hay URL, sea válida
+        if value and not value.startswith('http'):
+            raise serializers.ValidationError("La portada debe ser un enlace válido que empiece con http:// o https://")
+        return value
+
     # ---------- Validación cruzada ----------
 
     def validate(self, data):
@@ -153,39 +156,3 @@ class VideojuegoSerializer(serializers.ModelSerializer):
             if anio > 2026:
                 raise serializers.ValidationError("No puedes registrar juegos del futuro.")
         return data
-
-    # ---------- Lógica de ImgBB ----------
-
-    def subir_a_imgbb(self, archivo_imagen):
-        """Sube la imagen a ImgBB y devuelve la URL."""
-        url = "https://api.imgbb.com/1/upload"
-        imagen_b64 = base64.b64encode(archivo_imagen.read()).decode('utf-8')
-        payload = {
-            "key": settings.IMGBB_API_KEY,
-            "image": imagen_b64,
-        }
-        try:
-            response = requests.post(url, data=payload)
-            response.raise_for_status()
-            return response.json()["data"]["url"]
-        except Exception as e:
-            print(f"Error subiendo a ImgBB: {e}")
-            return None
-
-    def create(self, validated_data):
-        archivo = self.initial_data.get('portada') 
-        if archivo and not isinstance(archivo, str):
-            url_imagen = self.subir_a_imgbb(archivo)
-            if url_imagen:
-                validated_data['portada'] = url_imagen
-            else:
-                validated_data['portada'] = None
-        return super().create(validated_data)
-
-    def update(self, instance, validated_data):
-        archivo = self.initial_data.get('portada')
-        if archivo and not isinstance(archivo, str):
-            url_imagen = self.subir_a_imgbb(archivo)
-            if url_imagen:
-                validated_data['portada'] = url_imagen
-        return super().update(instance, validated_data)
