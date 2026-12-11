@@ -14,7 +14,7 @@ const form = ref({
   genero: [], 
   plataforma: '', 
   desarrolladora: '', 
-  portada: '', // <-- Ahora guardamos el link aquí
+  portada: '', // Ahora guardamos el link aquí
   activo: true
 })
 
@@ -43,7 +43,7 @@ watch(() => props.juegoEditar, (nuevoJuego) => {
       genero: generosArray,
       plataforma: nuevoJuego.plataforma, 
       desarrolladora: nuevoJuego.desarrolladora,
-      portada: nuevoJuego.portada || '', // <-- Cargamos el link
+      portada: nuevoJuego.portada || '', 
       activo: nuevoJuego.activo
     }
   }
@@ -70,25 +70,30 @@ async function enviarFormulario() {
     return
   }
 
-  // 1. Preparamos el objeto JSON (sin FormData)
+  // 1. Preparamos el objeto JSON
   const payload = {
     titulo: form.value.titulo,
     anio_lanzamiento: form.value.anio_lanzamiento,
     precio: form.value.precio,
-    genero: form.value.genero.join(', '), // Unimos los géneros en un string
+    genero: form.value.genero.join(', '),
     plataforma: form.value.plataforma,
     desarrolladora: form.value.desarrolladora,
-    portada: form.value.portada, // Enviamos el link de texto
+    portada: form.value.portada,
     activo: form.value.activo
+  }
+
+  // 2. Forzamos a Axios a enviar JSON puro
+  const config = {
+    headers: {
+      'Content-Type': 'application/json'
+    }
   }
 
   try {
     if (props.juegoEditar) {
-      // PUT envía JSON normal
-      await api.put(`/videojuegos/${props.juegoEditar.id}/`, payload)
+      await api.put(`/videojuegos/${props.juegoEditar.id}/`, payload, config)
     } else {
-      // POST envía JSON normal
-      await api.post('/videojuegos/', payload)
+      await api.post('/videojuegos/', payload, config)
     }
     emit('guardado')
   } catch (error) {
@@ -97,24 +102,6 @@ async function enviarFormulario() {
     } else {
       errores.value = { general: ['Error de conexión.'] }
     }
-  }
-
-
-  // Enviamos JSON normal, sin FormData
-  const payload = {
-    ...form.value,
-    genero: form.value.genero.join(', ')
-  }
-
-  try {
-    if (props.juegoEditar) {
-      await api.put(`/videojuegos/${props.juegoEditar.id}/`, payload)
-    } else {
-      await api.post('/videojuegos/', payload)
-    }
-    emit('guardado')
-  } catch (error) {
-    errores.value = error.response?.data || { general: ['Error de conexión.'] }
   }
 }
 
@@ -179,7 +166,7 @@ onMounted(cargarCatalogos)
         </div>
       </div>
 
-      <!-- AQUÍ ESTÁ EL CAMBIO PRINCIPAL -->
+      <!-- Portada (Link) -->
       <div class="form-group">
         <label>Portada (Pega el link de la imagen)</label>
         <input v-model="form.portada" type="url" placeholder="https://ejemplo.com/imagen.jpg" />
@@ -204,7 +191,6 @@ onMounted(cargarCatalogos)
 </template>
 
 <style scoped>
-/* (Deja tus estilos exactamente como los tenías) */
 .form-container { background: var(--bg-panel); padding: 30px; border-radius: var(--border-radius); max-width: 700px; margin: 0 auto; box-shadow: 0 8px 20px rgba(0,0,0,0.5); border: 1px solid var(--primary); }
 h2 { margin-top: 0; text-align: center; color: var(--accent); margin-bottom: 25px; }
 .row { display: flex; gap: 15px; }
