@@ -159,7 +159,6 @@ class VideojuegoSerializer(serializers.ModelSerializer):
     def subir_a_imgbb(self, archivo_imagen):
         """Sube la imagen a ImgBB y devuelve la URL."""
         url = "https://api.imgbb.com/1/upload"
-        # ImgBB espera la imagen en base64
         imagen_b64 = base64.b64encode(archivo_imagen.read()).decode('utf-8')
         payload = {
             "key": settings.IMGBB_API_KEY,
@@ -179,6 +178,8 @@ class VideojuegoSerializer(serializers.ModelSerializer):
             url_imagen = self.subir_a_imgbb(archivo)
             if url_imagen:
                 validated_data['portada'] = url_imagen
+            else:
+                validated_data['portada'] = None
         return super().create(validated_data)
 
     def update(self, instance, validated_data):
